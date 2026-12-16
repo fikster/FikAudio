@@ -49,14 +49,14 @@ def window(n):
     return np.clip(1 - x * x, 0, None) ** 1.25
 
 
-def hinv_curve(n):
+def overlap_gain(n):
+    """The core's one fixed output gain (since 2.1.1, T029): no correction
+    across the half window, just the level matched to the input's."""
     half = n // 2
     w = window(n)
-    h = (1 + np.sqrt(0.5)) / 2
-    hv = h - (1 - h) * np.cos(np.arange(half) * 2 * np.pi / half)
     mw2 = np.mean(w * w)
-    power = np.sum(mw2 * (w[:half] ** 2 + w[half:] ** 2) * hv * hv)
-    return hv / np.sqrt(power / half)
+    power = np.sum(mw2 * (w[:half] ** 2 + w[half:] ** 2))
+    return np.full(half, 1 / np.sqrt(power / half))
 
 
 def shift_mags(mag, pitch):
@@ -73,7 +73,7 @@ def paulstretch(x, factor, n, seconds, pitch=1.0, seed=3, reverse=False, start=0
     """Returns the output and the read position used for each frame."""
     rng = np.random.default_rng(seed)
     half = n // 2
-    w, hv = window(n), hinv_curve(n)
+    w, hv = window(n), overlap_gain(n)
     length = len(x)
     frames = int(seconds * SR / half) + 1
     out = np.zeros(frames * half)
@@ -349,7 +349,7 @@ def fig_overlap():
         frames.append(np.fft.irfft(mag * np.exp(1j * rng.uniform(0, 2 * np.pi, len(mag))), n) * w)
         pos += half / 4
     peak = max(np.max(np.abs(f)) for f in frames)
-    hv = hinv_curve(n)
+    hv = overlap_gain(n)
     out = np.zeros(8 * half)
     prev = np.zeros(n)
     for k, fr in enumerate(frames):

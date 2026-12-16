@@ -38,7 +38,6 @@ struct PaulstretchCore {
     PaulstretchCore() {
         for (int i = 0; i < NUM_SIZES; i++) ffts_[i].reset(new rack::dsp::RealFFT(sizeForIndex(i)));
         window_.resize(MAX_SIZE);
-        hinv_.resize(MAX_SIZE / 2);
         frame_.resize(MAX_SIZE);
         spectrum_.resize(MAX_SIZE);
         work_.resize(MAX_SIZE);
@@ -144,20 +143,22 @@ struct PaulstretchCore {
             const double x = -1.0 + 2.0 * i / (size_ - 1);
             window_[i] = (float)std::pow(std::max(0.0, 1.0 - x * x), 1.25);
         }
-        // evens out the amplitude ripple of the overlapped windows
-        const float h = (1.f + std::sqrt(0.5f)) * 0.5f;
-        for (int i = 0; i < half; i++) hinv_[i] = h - (1.f - h) * std::cos(i * 2.f * float(M_PI) / half);
-        // The original loses about 4.5 dB. With random phases the frames add in
-        // power, so scale for an average output power equal to the input's.
+        // The overlap needs no correction across the half window. With random
+        // phases the overlapping frames add in power, and the squares of this
+        // window's two overlapping halves already sum to within 0.1 dB of
+        // flat. (Paul's mono version corrects the ripple of its Hann window;
+        // borrowed with this window, that correction made a 3 dB dip at every
+        // half window, heard as a pulse: T029.)
+        // One fixed gain instead: the original loses about 4.5 dB, so scale for
+        // an average output power equal to the input's.
         double meanW2 = 0.0, power = 0.0;
         for (int i = 0; i < size_; i++) meanW2 += window_[i] * window_[i];
         meanW2 /= size_;
         for (int i = 0; i < half; i++) {
             const double a = window_[i], b = window_[half + i];
-            power += meanW2 * (a * a + b * b) * hinv_[i] * hinv_[i];
+            power += meanW2 * (a * a + b * b);
         }
-        const float gain = (float)(1.0 / std::sqrt(power / half));
-        for (int i = 0; i < half; i++) hinv_[i] *= gain;
+        gain_ = (float)(1.0 / std::sqrt(power / half));
         for (int c = 0; c < CHANNELS; c++) std::fill(prev_[c].begin(), prev_[c].end(), 0.f);
     }
 
@@ -228,7 +229,7 @@ struct PaulstretchCore {
 
             const float scale = 1.f / n;
             for (int i = 0; i < n; i++) frame[i] *= window_[i] * scale;
-            for (int i = 0; i < half; i++) chunk[i] = (frame[i] + prev[half + i]) * hinv_[i];
+            for (int i = 0; i < half; i++) chunk[i] = (frame[i] + prev[half + i]) * gain_;
             // A non-finite sample would spread through every later frame via
             // the overlap, so drop the frame rather than jam the output.
             float sum = 0.f;
@@ -244,7 +245,8 @@ struct PaulstretchCore {
     std::unique_ptr<rack::dsp::RealFFT> ffts_[NUM_SIZES];
     int sizeIndex_ = -1;
     int size_ = 0;
-    std::vector<float> window_, hinv_, frame_, spectrum_, work_;
+    std::vector<float> window_, frame_, spectrum_, work_;
+    float gain_ = 1.f;  // output gain for the current window size
     std::vector<float> mag_, shifted_;  // bin magnitudes, before and after the pitch shift
     double pitch_ = 1.0;
     std::vector<float> prev_[CHANNELS];   // last windowed IFFT output, for the overlap

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+### Paulstretch and Paulstretch Heads
+
+- Fixed a regular pulse in the output, about 3 dB deep, once every half window (12 ms at the smallest WINDOW, 0.74 s at the largest). A gain correction at the joins between overlapping frames was meant for a different window shape and caused it. Paul's own current Python version and PaulXStretch have no such pulse. The overall level is unchanged. Patches will sound smoother; there is no option to bring the pulse back.
+
 ## 2.1.0
 
 First public release.

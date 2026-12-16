@@ -24,7 +24,7 @@ From paulstretch_python:
 - magnitudes kept, uniform random phases, inverse real FFT: stereo lines 98-105;
 - window applied again after the inverse FFT: stereo line 108;
 - overlap-add of the new frame's first half with the old frame's second half: stereo line 111;
-- the `hinv` amplitude correction h-(1-h)·cos(2πi/half), h = (1+√0.5)/2: `paulstretch_mono.py` lines 62-63 and 93.
+- (until 2.1.0) the `hinv` amplitude correction h-(1-h)·cos(2πi/half), h = (1+√0.5)/2: `paulstretch_mono.py` lines 62-63 and 93. Removed in 2.1.1 (T029): it belongs with the mono version's Hann window, and `paulstretch_stereo.py` comments it out for the window used here (lines 86-87 and 114-116).
 
 Original to this plugin:
 - the power-matching output gain;

@@ -102,7 +102,7 @@ def on_cover(c, doc):
     c.drawString(20 * mm, A4[1] - 69 * mm, "what the module does, one step at a time.")
     c.setFont("Arial", 9); c.setFillColor(colors.HexColor("#8a8c93"))
     c.drawString(20 * mm, A4[1] - 82 * mm, "Paulstretch (“Paul's Extreme Sound Stretch”) was invented by Nasca Octavian Paul.")
-    c.drawString(20 * mm, A4[1] - 88 * mm,"For the Paulstretch and Paulstretch Heads modules, plugin version 2.1.0 · 7 November 2026")
+    c.drawString(20 * mm, A4[1] - 88 * mm,"For the Paulstretch and Paulstretch Heads modules, plugin version 2.1.1 · 16 December 2026")
     c.restoreState()
 
 

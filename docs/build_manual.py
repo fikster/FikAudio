@@ -171,7 +171,7 @@ def main_panel(g):
     jack(g, 7.6, 113); txt(g, 7.6, 106.6, "REV", 7)
     button(g, 19.2, 113); txt(g, 19.2, 106.6, "REVERSE", 7)
     for x, n in zip(xs[2:], ["OUT L", "OUT R"]): jack(g, x, 113); txt(g, x, 106.6, n, 7, colors.HexColor("#202024"))
-    txt(g, 25.4, 124.8, "v2.1.0 (build date)", 6, colors.HexColor("#8a8c93"))
+    txt(g, 25.4, 124.8, "v2.1.1 (build date)", 6, colors.HexColor("#8a8c93"))
 
 
 def heads_panel(g):
@@ -233,7 +233,7 @@ def on_cover(c, doc):
     c.drawString(20 * mm, A4[1] - 78 * mm, "Extreme time-stretching of recordings and audio files,")
     c.drawString(20 * mm, A4[1] - 84 * mm, "with up to twelve more stretch voices on expanders.")
     c.setFont("Arial", 9); c.setFillColor(colors.HexColor("#8a8c93"))
-    c.drawString(20 * mm, A4[1] - 104 * mm, "Plugin version 2.1.0 · Manual dated 7 November 2026")
+    c.drawString(20 * mm, A4[1] - 104 * mm, "Plugin version 2.1.1 · Manual dated 16 December 2026")
     c.restoreState()
 
 
